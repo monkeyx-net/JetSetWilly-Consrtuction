@@ -8,6 +8,10 @@
 #include "audio.h"
 #include "savestate.h"
 
+// Mix_GetMusicPosition is new in SDL_mixer 2.6 (Ubuntu 22.04 has 2.0.4)
+#define HAVE_MUSIC_POSITION SDL_VERSIONNUM(SDL_MIXER_MAJOR_VERSION, SDL_MIXER_MINOR_VERSION, SDL_MIXER_PATCHLEVEL) >= \
+                            SDL_VERSIONNUM(2, 6, 0)
+
 // Music and effects are OGG files rendered from the original synth (tools/gen_audio.py),
 // played with SDL_mixer. Effects use three channels, as the synth did: Willy's jump and fall
 // notes, items, and the rest. Without an audio device the game runs silently; the files
@@ -155,9 +159,12 @@ void audio_update() {
 
 // Each death lowers the in-game tune a semitone and slows it from 60 ticks a second by 6:
 // the next slowed copy carries on from the same point in the tune. With the option off the
-// deaths are still counted (save states keep them) but the tune is left alone.
+// deaths are still counted (save states keep them) but the tune is left alone. SDL_mixer
+// before 2.6 cannot tell the position, so there the slowed copy starts from the beginning.
 void audio_reduce_music_speed() {
+#if HAVE_MUSIC_POSITION
     double  pos;
+#endif
     int     paused;
 
     if (musicDeaths == DEATHS) return;
@@ -165,9 +172,13 @@ void audio_reduce_music_speed() {
     if (!gameConfigSlowMusic || !audioOpen || musicIndex != MUS_GAME || !Mix_PlayingMusic()) return;
 
     paused = musicPaused;
+#if HAVE_MUSIC_POSITION
     pos = Mix_GetMusicPosition(musicGame[musicDeaths - 1]) * (60 - 6 * (musicDeaths - 1)) / (60 - 6 * musicDeaths);
     Mix_PlayMusic(musicGame[musicDeaths], -1);
     Mix_SetMusicPosition(pos);
+#else
+    Mix_PlayMusic(musicGame[musicDeaths], -1);
+#endif
     if (paused) Mix_PauseMusic();
 }
 

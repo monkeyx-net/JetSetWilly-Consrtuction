@@ -161,3 +161,4 @@ _Result:_ `make`, `make sprites`, `make fonts`, `make audio`, `make fmt-levels`,
 - 2026-10-22: the title screen shows `O = Options   L = Load` under the ticker.
 - 2026-10-22: the native loop sleeps until the next tick instead of redrawing an unchanged screen: about half the CPU (steady ~5% of a core).
 - 2026-10-22: robots renamed NPCs, as in MM: `src/npcs.c`, `npc`/`NPC` names, the `npcs` key in levels.json, `gfx/sprites/npcs.png`, `npcN` save-state keys (older saves and replays are refused) and the editor. Sim output unchanged.
+- 2026-10-22: builds with SDL_mixer before 2.6 (Ubuntu 22.04, the arm64 CI runner): without `Mix_GetMusicPosition` the slowed tune starts from the beginning.
