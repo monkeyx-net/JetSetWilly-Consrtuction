@@ -1,0 +1,7 @@
+jetsetwilly
+*.dat
+webobj/
+linux/
+sim
+sim.d
+__pycache__/
