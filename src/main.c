@@ -139,35 +139,34 @@ void system_border(int index) {
 }
 
 // display -------------------------------------------------------------------------
-// Fits the integer-scaled viewport into a w×h window and recreates the render target.
-static void set_viewport(int w, int h) {
+// Fits the viewport into the renderer's output and recreates the render target. The frame is
+// drawn into the target at a whole-number scale, then copied to the viewport: 1:1 when that
+// scale fits, otherwise shrunk with smooth filtering so every pixel stays the same size.
+static void set_viewport(void) {
+    int w, h;
+
+    SDL_GetRendererOutputSize(sdlRenderer, &w, &h);
     multiply = video_viewport(w, h, &sdlViewport.x, &sdlViewport.y, &sdlViewport.w, &sdlViewport.h);
     if (sdlTarget) {
         SDL_DestroyTexture(sdlTarget);
     }
-    SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "2");
     sdlTarget = SDL_CreateTexture(sdlRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_TARGET, WIDTH * multiply, HEIGHT * multiply);
+    if (sdlTarget) {
+        SDL_SetTextureScaleMode(sdlTarget, sdlViewport.w == WIDTH * multiply ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+    }
 }
 
 // Switches between fullscreen (the desktop's size) and a window of windowScale.
 static void apply_display_mode(int fullscreen) {
-    SDL_DisplayMode mode;
-    int             w, h;
-
     isFullscreen = fullscreen;
     if (fullscreen) {
         SDL_SetWindowFullscreen(sdlWindow, SDL_WINDOW_FULLSCREEN_DESKTOP);
-        SDL_GetDesktopDisplayMode(0, &mode);
-        w = mode.w;
-        h = mode.h;
     } else {
         SDL_SetWindowFullscreen(sdlWindow, 0);
-        w = WIDTH * windowScale;
-        h = HEIGHT * windowScale;
-        SDL_SetWindowSize(sdlWindow, w, h);
+        SDL_SetWindowSize(sdlWindow, WIDTH * windowScale, HEIGHT * windowScale);
         SDL_SetWindowPosition(sdlWindow, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
     }
-    set_viewport(w, h);
+    set_viewport();
 }
 
 // Loads the levels and checks every asset the game needs. If anything is missing or wrong,
@@ -204,7 +203,7 @@ static int system_get_event() {
     }
 
     if (event.type == SDL_WINDOWEVENT && event.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) {
-        set_viewport(event.window.data1, event.window.data2);
+        set_viewport();
         return 1;
     }
 
@@ -488,7 +487,7 @@ int main(int argc, char *argv[]) {
 #endif
     sdlRenderer = SDL_CreateRenderer(sdlWindow, -1, SDL_RENDERER_TARGETTEXTURE | SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
 
-    set_viewport(w, h);
+    set_viewport();
 
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
     sdlTexture = SDL_CreateTexture(sdlRenderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, WIDTH, HEIGHT);

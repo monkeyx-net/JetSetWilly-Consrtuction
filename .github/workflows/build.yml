@@ -54,6 +54,8 @@ jobs:
     needs: version
     if: needs.version.outputs.exists == 'false' || github.event_name == 'workflow_dispatch'
     runs-on: ${{ matrix.os }}
+    # A macOS failure must not hold back the release of the other builds.
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     strategy:
       fail-fast: false
       matrix:
@@ -206,7 +208,11 @@ jobs:
   release:
     name: Publish GitHub Release
     needs: [version, build-native, build-windows, build-web]
-    if: github.event_name == 'push' && needs.version.outputs.exists == 'false'
+    # Runs even if the macOS build failed or GitHub cancelled it for lack of a runner;
+    # the Linux builds are checked for below instead.
+    if: >-
+      !cancelled() && github.event_name == 'push' && needs.version.outputs.exists == 'false' &&
+      needs.build-windows.result == 'success' && needs.build-web.result == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -218,6 +224,12 @@ jobs:
         with:
           merge-multiple: true
           path: artifacts/
+
+      - name: Check the Linux builds are present
+        run: |
+          for f in linux-x64 linux-arm64; do
+            test -f "artifacts/${{ env.GAME_NAME }}-${f}.tar.gz" || { echo "Missing ${f} build"; exit 1; }
+          done
 
       - name: Extract release notes from CHANGELOG.md
         run: |

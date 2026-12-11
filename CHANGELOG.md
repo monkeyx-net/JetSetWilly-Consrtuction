@@ -3,6 +3,20 @@
 ---
 ## Changelog
 
+### v0.0.2 (2026-12-11)
+
+#### Sound
+
+- **Audible on single speakers** — every music file and sound effect had its right channel as the left inverted, so the two cancelled to near silence when mixed down to one speaker (handhelds). Both channels now carry the same signal, and all sound is 10 dB louder.
+
+#### Display
+
+- **Sharper scaling** — the picture is drawn one whole-number scale up and shrunk to fit, instead of drawn smaller and enlarged, or at an exact whole-number scale when that fills the screen well (e.g. 5× at 1920×1080). It is laid out for the screen's real size, so it is centred on 720×720 handhelds such as the RGB30.
+
+#### Build
+
+- **macOS no longer blocks a release** — if the macOS build fails or GitHub cancels it for lack of a runner, the release is published with the other builds.
+
 ### v0.0.1 (2026-10-22)
 
 First version: Steve Clark's SDL2 Jet Set Willy ([fawtytoo/JetSetWilly](https://github.com/fawtytoo/JetSetWilly)) rebuilt the way Manic Miner Construction is, with its data, graphics, fonts and sound outside the code.

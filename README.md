@@ -53,9 +53,9 @@ Hard fork of [fawtytoo/JetSetWilly](https://github.com/fawtytoo/JetSetWilly) by 
 | Property | Value |
 |----------|-------|
 | Language | C (C99), JavaScript (ES modules), Python 3 (tools, standard library only) |
-| Version | v0.0.1 |
+| Version | v0.0.2 |
 | Renderer | SDL2 — hi-res 512×384 layer for the title, play, the death flash, the pause, the demo, game over and the status bar's life figures; integer-scaled 256×192 low-res screen beneath it for the status bar text, the loader and the menus |
-| Display | Fullscreen-desktop default; windowed at 3× scale; F11 toggles |
+| Display | Fullscreen-desktop default; windowed at 3× scale; F11 toggles. Whole-number scaling where it fits well, otherwise drawn one scale up and shrunk smoothly to fill the screen (e.g. 720×720 handhelds) |
 | Frame rate | 60 fps; the game itself moves 12 times a second, as the original |
 | Colour palette | 16 colours (ZX Spectrum-inspired, with extra shades); per-pixel colouring, no colour clash |
 | Audio | SDL_mixer at 22 050 Hz stereo; OGG tunes (title, loader, in-game and 7 slowed copies of it); OGG effects; one OGG per Willy jump/fall note |

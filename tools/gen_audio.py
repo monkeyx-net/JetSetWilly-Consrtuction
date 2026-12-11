@@ -3,7 +3,9 @@
 
 The sound comes from the original square-wave synth: a probe program #includes
 src-reference/audio.c and calls it as the game did, writing the samples it mixes. So the
-files are what the reference played, 22050 Hz stereo, before OGG encoding.
+files are what the reference played, 22050 Hz stereo, before OGG encoding, with two changes:
+the left channel goes to both sides (the reference's right channel is the left inverted, which
+cancels to near silence on a single speaker), and the level is raised by GAIN_DB.
 
   sfx/music/title.ogg, loader.ogg   played once
   sfx/music/game.ogg                one loop of the in-game tune
@@ -17,6 +19,7 @@ Effects other than the game-over sound are rendered centred at full width; the g
 them as the reference did. Needs gcc and ffmpeg. Standard library only.
 """
 
+import array
 import os
 import struct
 import subprocess
@@ -27,6 +30,7 @@ SRC = os.path.join(ROOT, "src-reference")
 SAMPLERATE = 22050
 DEATHS = 7                      # a game has 7 lives, so the tune slows at most 7 times
 WILLY_NOTES = range(63, 89)     # must match WILLY_NOTE_LO/HI in src/audio.c
+GAIN_DB = 10                    # the reference is quiet; the loudest file (title) peaks near -6 dB
 
 PROBE = r'''
 #include "audio.c"
@@ -91,6 +95,13 @@ MUSIC = {"title": 0, "loader": 2}                        # MUS_* in audio.h
 
 
 def write_wav(path, pcm):
+    samples, gain = array.array("h"), 10 ** (GAIN_DB / 20)
+    samples.frombytes(pcm)
+    out = array.array("h")
+    for left in samples[0::2]:
+        v = max(-32768, min(32767, round(left * gain)))
+        out.extend((v, v))
+    pcm = out.tobytes()
     with open(path, "wb") as f:
         f.write(b"RIFF" + struct.pack("<I", 36 + len(pcm)) + b"WAVE")
         f.write(b"fmt " + struct.pack("<IHHIIHH", 16, 1, 2, SAMPLERATE, SAMPLERATE * 4, 4, 16))
